@@ -1,0 +1,13 @@
+{
+  "name": "visao-visual",
+  "version": "1.0.0",
+  "description": "Visão Visual - SaaS Premium de Comunicação Visual",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

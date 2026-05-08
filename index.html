@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Visão Visual — SaaS Premium de Comunicação Visual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Space Grotesk',system-ui,sans-serif;background:#080C14;color:#E8F0FE;min-height:100vh;}
+  input,select,button,textarea{font-family:inherit;}
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-track{background:#0D1420;}
+  ::-webkit-scrollbar-thumb{background:#1E2A3A;border-radius:3px;}
+  @keyframes pulse{0%,100%{opacity:1;width:40%}50%{opacity:0.7;width:80%}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+
+  /* LAYOUT */
+  #app{display:flex;min-height:100vh;}
+  #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#080C14;position:relative;}
+  #main-layout{display:flex;min-height:100vh;width:100%;}
+
+  /* SIDEBAR */
+  #sidebar{width:240px;min-height:100vh;background:#0D1420;border-right:1px solid #1E2A3A;display:flex;flex-direction:column;padding:0 0 24px;flex-shrink:0;}
+  .sidebar-logo{padding:28px 24px 24px;border-bottom:1px solid #1E2A3A;display:flex;align-items:center;gap:12px;}
+  .logo-icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#00D4FF,#7C4DFF);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#fff;flex-shrink:0;}
+  .logo-text-v{color:#E8F0FE;font-weight:900;font-size:16px;letter-spacing:-0.5px;}
+  .logo-text-vis{color:#00D4FF;font-size:10px;font-weight:700;letter-spacing:2px;}
+  #sidebar nav{flex:1;padding:16px 12px;}
+  .nav-btn{width:100%;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;border:none;background:transparent;color:#6B7FA3;cursor:pointer;font-size:13px;font-weight:500;margin-bottom:2px;text-align:left;transition:all 0.2s;border-left:3px solid transparent;font-family:inherit;}
+  .nav-btn:hover{background:rgba(0,212,255,0.15);color:#E8F0FE;}
+  .nav-btn.active{background:linear-gradient(135deg,rgba(0,212,255,0.13),rgba(124,77,255,0.13));color:#00D4FF;font-weight:700;border-left:3px solid #00D4FF;}
+  .nav-badge{margin-left:auto;background:#00D4FF;color:#000;border-radius:99px;font-size:10px;font-weight:800;padding:2px 7px;}
+  .sidebar-user{padding:16px 20px;border-top:1px solid #1E2A3A;display:flex;align-items:center;gap:10px;}
+  .user-avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#F5A623,#00D4FF);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#000;flex-shrink:0;}
+  .user-online{margin-left:auto;width:8px;height:8px;border-radius:50%;background:#00E676;}
+
+  /* MAIN CONTENT */
+  #content-area{flex:1;display:flex;flex-direction:column;min-height:100vh;overflow-y:auto;}
+  #topbar{padding:20px 32px;background:#0D1420;border-bottom:1px solid #1E2A3A;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+  .topbar-search{background:#111827;border:1px solid #1E2A3A;border-radius:10px;padding:8px 16px;color:#6B7FA3;font-size:13px;display:flex;align-items:center;gap:8px;cursor:pointer;}
+  .topbar-bell{width:40px;height:40px;border-radius:10px;background:#111827;border:1px solid #1E2A3A;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;}
+  #page-content{flex:1;animation:fadeIn 0.3s ease;}
+
+  /* CARDS */
+  .glow-card{background:#111827;border:1px solid #1E2A3A;border-radius:16px;padding:24px;position:relative;overflow:hidden;transition:all 0.3s ease;}
+  .glow-card:hover{border-color:#00D4FF;box-shadow:0 0 30px rgba(0,212,255,0.15);transform:translateY(-2px);}
+  .glow-card.gold:hover{border-color:#F5A623;box-shadow:0 0 30px rgba(245,166,35,0.15);}
+
+  /* METRIC CARDS */
+  .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+  .metric-card{background:#111827;border:1px solid #1E2A3A;border-radius:16px;padding:24px;transition:all 0.3s;}
+  .metric-card:hover{transform:translateY(-2px);}
+  .metric-label{color:#6B7FA3;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+  .metric-value{color:#E8F0FE;font-size:28px;font-weight:800;letter-spacing:-1px;}
+  .metric-sub{color:#6B7FA3;font-size:12px;margin-top:4px;}
+  .metric-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+  .metric-trend{margin-top:12px;display:flex;align-items:center;gap:6px;}
+  .trend-up{color:#00E676;font-size:13px;font-weight:700;}
+  .trend-down{color:#FF3D57;font-size:13px;font-weight:700;}
+  .trend-label{color:#6B7FA3;font-size:12px;}
+
+  /* TABLES */
+  table{width:100%;border-collapse:collapse;}
+  th{text-align:left;padding:0 12px 12px 0;color:#3A4A6B;font-size:11px;font-weight:700;letter-spacing:1px;}
+  td{padding:12px 12px 12px 0;}
+  tr:not(:last-child) td{border-bottom:1px solid #1E2A3A;}
+
+  /* BADGES */
+  .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.5px;}
+  .badge-aprovado{background:rgba(0,230,118,0.15);color:#00E676;}
+  .badge-pendente{background:rgba(245,166,35,0.15);color:#F5A623;}
+  .badge-rejeitado{background:rgba(255,61,87,0.15);color:#FF3D57;}
+  .badge-producao{background:rgba(124,77,255,0.15);color:#7C4DFF;}
+
+  /* BUTTONS */
+  .btn-primary{background:linear-gradient(135deg,#00D4FF,#7C4DFF);border:none;border-radius:12px;padding:14px 24px;color:#fff;font-weight:700;cursor:pointer;font-size:14px;transition:all 0.2s;font-family:inherit;}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,212,255,0.25);}
+  .btn-secondary{background:#0D1420;border:1px solid #1E2A3A;border-radius:12px;padding:14px 24px;color:#E8F0FE;font-weight:700;cursor:pointer;font-size:14px;transition:all 0.2s;font-family:inherit;}
+  .btn-secondary:hover{border-color:#00D4FF;color:#00D4FF;}
+  .btn-sm{background:#0D1420;border:1px solid #1E2A3A;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px;}
+
+  /* FORM INPUTS */
+  .field-label{color:#6B7FA3;font-size:11px;font-weight:700;letter-spacing:1px;display:block;margin-bottom:8px;}
+  .field-input{width:100%;background:#0D1420;border:1px solid #1E2A3A;border-radius:10px;padding:12px 16px;color:#E8F0FE;font-size:14px;outline:none;transition:border-color 0.2s;font-family:inherit;}
+  .field-input:focus{border-color:#00D4FF;}
+  .field-select{width:100%;background:#0D1420;border:1px solid #1E2A3A;border-radius:10px;padding:12px 16px;color:#E8F0FE;font-size:14px;outline:none;font-family:inherit;cursor:pointer;}
+
+  /* PROGRESS BARS */
+  .progress-track{height:4px;background:#1E2A3A;border-radius:99px;}
+  .progress-fill{height:100%;border-radius:99px;transition:width 0.8s ease;}
+
+  /* LOGIN */
+  .login-box{width:440px;padding:48px;background:#0D1420;border-radius:24px;border:1px solid #1E2A3A;position:relative;z-index:1;}
+  .login-logo{width:64px;height:64px;border-radius:20px;margin:0 auto 16px;background:linear-gradient(135deg,#00D4FF,#7C4DFF);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:#fff;box-shadow:0 0 40px rgba(0,212,255,0.15);animation:float 3s ease-in-out infinite;}
+  .bg-orb-1{position:fixed;top:20%;left:15%;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,255,0.08),transparent 70%);pointer-events:none;}
+  .bg-orb-2{position:fixed;bottom:20%;right:15%;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(124,77,255,0.08),transparent 70%);pointer-events:none;}
+
+  /* AI BUDGET FORM */
+  .ai-hint-btn{background:#0D1420;border:1px solid #1E2A3A;border-radius:10px;padding:10px 12px;color:#6B7FA3;font-size:12px;cursor:pointer;text-align:left;transition:all 0.2s;font-family:inherit;}
+  .ai-hint-btn:hover{border-color:#00D4FF;color:#00D4FF;}
+  .service-card-btn{background:#0D1420;border:1px solid #1E2A3A;border-radius:12px;padding:16px 12px;color:#E8F0FE;font-size:13px;cursor:pointer;text-align:center;transition:all 0.2s;font-family:inherit;}
+  .service-card-btn:hover{border-color:#00D4FF;background:rgba(0,212,255,0.08);}
+  .toggle-btn{background:#0D1420;border:1px solid #1E2A3A;border-radius:12px;padding:14px 18px;color:#6B7FA3;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;transition:all 0.2s;font-family:inherit;}
+  .toggle-btn.active{background:rgba(0,212,255,0.08);border-color:#00D4FF;color:#00D4FF;}
+  .ai-loading{margin-top:24px;padding:20px;background:#0D1420;border-radius:16px;border:1px solid rgba(0,212,255,0.25);text-align:center;}
+  .ai-result{margin-top:24px;background:#0D1420;border-radius:16px;border:1px solid #1E2A3A;overflow:hidden;animation:fadeIn 0.4s ease;}
+
+  /* CHART */
+  .chart-bar{border-radius:4px 4px 0 0;min-height:4px;transition:height 0.8s ease;}
+
+  /* RESPONSIVE */
+  @media(max-width:768px){
+    #sidebar{display:none;}
+    .metric-grid{grid-template-columns:repeat(2,1fr);}
+    #topbar{padding:16px;}
+    #page-content > div{padding:16px!important;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const COLORS = {
+  bg:"#080C14",surface:"#0D1420",card:"#111827",border:"#1E2A3A",
+  accent:"#00D4FF",accentGlow:"rgba(0,212,255,0.15)",gold:"#F5A623",
+  goldGlow:"rgba(245,166,35,0.15)",green:"#00E676",red:"#FF3D57",
+  purple:"#7C4DFF",text:"#E8F0FE",textMuted:"#6B7FA3",textDim:"#3A4A6B",
+};
+
+const MOCK_METRICS = {receita:48750,lucro:19200,margem:39.4,orcamentos:23,pedidos:11,conversao:47.8,ticketMedio:4431,crescimento:12.3};
+
+const CHART_DATA = [
+  {mes:"Jan",receita:28000,lucro:9800,orcamentos:14},
+  {mes:"Fev",receita:32000,lucro:12100,orcamentos:17},
+  {mes:"Mar",receita:41000,lucro:15600,orcamentos:21},
+  {mes:"Abr",receita:38500,lucro:14200,orcamentos:19},
+  {mes:"Mai",receita:48750,lucro:19200,orcamentos:23},
+];
+
+const SERVICES = [
+  {id:"acm",label:"Fachada ACM",icon:"🏢",basePrice:380,unit:"m²"},
+  {id:"letra_caixa",label:"Letra Caixa",icon:"🔠",basePrice:290,unit:"letra"},
+  {id:"banner",label:"Banner / Lona",icon:"🎌",basePrice:45,unit:"m²"},
+  {id:"adesivo",label:"Adesivagem",icon:"🖼️",basePrice:85,unit:"m²"},
+  {id:"placa_pvc",label:"Placa PVC",icon:"📋",basePrice:120,unit:"m²"},
+  {id:"painel_led",label:"Painel LED",icon:"💡",basePrice:950,unit:"m²"},
+  {id:"impressao_uv",label:"Impressão UV",icon:"🖨️",basePrice:220,unit:"m²"},
+  {id:"totem",label:"Totem / Display",icon:"🗿",basePrice:1800,unit:"unid"},
+];
+
+const MATERIALS = {
+  acm:{nome:"Chapa ACM 4mm",fornecedor:"Alcoa/Arconic",precoM2:185,desperdicio:0.15},
+  pvc:{nome:"PVC Expandido 10mm",fornecedor:"Sintra/Forex",precoM2:62,desperdicio:0.12},
+  vinil:{nome:"Vinil Adesivo Premium",fornecedor:"3M/Avery",precoM2:38,desperdicio:0.10},
+  lona:{nome:"Lona Frontlit 440g",fornecedor:"Lona Flex",precoM2:22,desperdicio:0.08},
+  acrilico:{nome:"Acrílico 10mm",fornecedor:"Lucite/Perspex",precoM2:210,desperdicio:0.20},
+  led:{nome:"Módulo LED RGB",fornecedor:"Philips/GE",precoM2:380,desperdicio:0.05},
+};
+
+const CLIENTS = [
+  {id:1,nome:"Farmácia Saúde & Vida",tipo:"PJ",doc:"12.345.678/0001-90",cidade:"São Paulo/SP",orcamentos:4,valor:18200},
+  {id:2,nome:"Academia FitPower",tipo:"PJ",doc:"98.765.432/0001-10",cidade:"Campinas/SP",orcamentos:2,valor:9600},
+  {id:3,nome:"Restaurante Sabor Único",tipo:"PJ",doc:"45.678.901/0001-23",cidade:"São Paulo/SP",orcamentos:3,valor:14500},
+  {id:4,nome:"Maria Souza",tipo:"PF",doc:"123.456.789-00",cidade:"Osasco/SP",orcamentos:1,valor:3200},
+];
+
+const BUDGETS = [
+  {id:"ORC-2024-001",cliente:"Farmácia Saúde & Vida",servico:"Fachada ACM",valor:8750,status:"aprovado",data:"02/05/2024"},
+  {id:"ORC-2024-002",cliente:"Academia FitPower",servico:"Letra Caixa + LED",valor:5400,status:"pendente",data:"04/05/2024"},
+  {id:"ORC-2024-003",cliente:"Restaurante Sabor Único",servico:"Banner + Adesivagem",valor:2100,status:"aprovado",data:"05/05/2024"},
+  {id:"ORC-2024-004",cliente:"Maria Souza",servico:"Placa PVC",valor:680,status:"rejeitado",data:"06/05/2024"},
+  {id:"ORC-2024-005",cliente:"Farmácia Saúde & Vida",servico:"Adesivagem Vitrine",valor:1850,status:"pendente",data:"07/05/2024"},
+];
+
+const STOCK_ITEMS = [
+  {id:1,nome:"Chapa ACM 4mm",unidade:"m²",estoque:48,minimo:20,custo:185,status:"ok"},
+  {id:2,nome:"PVC Expandido 10mm",unidade:"m²",estoque:12,minimo:15,custo:62,status:"baixo"},
+  {id:3,nome:"Vinil 3M Branco",unidade:"m²",estoque:85,minimo:30,custo:38,status:"ok"},
+  {id:4,nome:"Lona Frontlit 440g",unidade:"m²",estoque:3,minimo:10,custo:22,status:"critico"},
+  {id:5,nome:"Módulo LED SMD 5050",unidade:"un",estoque:240,minimo:100,custo:8.5,status:"ok"},
+  {id:6,nome:"Perfil Alumínio 3m",unidade:"barra",estoque:22,minimo:15,custo:45,status:"ok"},
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  loggedIn: false,
+  activePage: "dashboard",
+  loginUser: "",
+  loginPass: "",
+  loginError: false,
+  // Budget form
+  budgetStage: 0,
+  budgetInput: "",
+  budgetService: "acm",
+  budgetWidth: "",
+  budgetHeight: "",
+  budgetQty: "1",
+  budgetMaterial: "acm",
+  budgetUrgency: "normal",
+  budgetInstall: true,
+  budgetLight: false,
+  budgetMargin: 40,
+  budgetDiscount: 0,
+  aiResult: null,
+  aiLoading: false,
+  aiText: "",
+};
+
+// ============================================================
+// HELPERS
+// ============================================================
+function fmtBRL(n){return Number(n).toLocaleString("pt-BR",{minimumFractionDigits:2});}
+function fmtBRLInt(n){return Number(n).toLocaleString("pt-BR");}
+function badge(status){
+  const map={aprovado:"badge-aprovado",pendente:"badge-pendente",rejeitado:"badge-rejeitado",producao:"badge-producao"};
+  const labels={aprovado:"Aprovado",pendente:"Pendente",rejeitado:"Rejeitado",producao:"Em Produção"};
+  return `<span class="badge ${map[status]||'badge-pendente'}">${labels[status]||status}</span>`;
+}
+function metricIcon(color,icon){
+  return `<div class="metric-icon" style="background:linear-gradient(135deg,${color}22,${color}44);border:1px solid ${color}44">${icon}</div>`;
+}
+function metricCard(label,value,icon,trend,sub,color=COLORS.accent,gold=false){
+  const trendHtml = trend!=null ? `<div class="metric-trend"><span class="${trend>0?'trend-up':'trend-down'}">${trend>0?'↑':'↓'} ${Math.abs(trend)}%</span><span class="trend-label">vs mês anterior</span></div>` : '';
+  const subHtml = sub ? `<div class="metric-sub">${sub}</div>` : '';
+  return `
+  <div class="metric-card glow-card${gold?' gold':''}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="metric-label">${label}</div>
+        <div class="metric-value">${value}</div>
+        ${subHtml}
+      </div>
+      ${metricIcon(color,icon)}
+    </div>
+    ${trendHtml}
+  </div>`;
+}
+
+// ============================================================
+// PAGES
+// ============================================================
+function renderDashboard(){
+  const maxR = Math.max(...CHART_DATA.map(d=>d.receita));
+  const bars = CHART_DATA.map(d=>`
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%">
+      <div style="flex:1;width:100%;display:flex;align-items:flex-end;gap:3px">
+        <div class="chart-bar" style="flex:1;background:linear-gradient(180deg,${COLORS.accent},${COLORS.accent}66);height:${(d.receita/maxR)*100}%"></div>
+        <div class="chart-bar" style="flex:1;background:linear-gradient(180deg,${COLORS.green},${COLORS.green}66);height:${(d.lucro/maxR)*100}%"></div>
+      </div>
+      <div style="color:${COLORS.textDim};font-size:11px">${d.mes}</div>
+    </div>`).join('');
+
+  const budgetRows = BUDGETS.map((b,i)=>`
+    <tr>
+      <td style="color:${COLORS.accent};font-size:12px;font-weight:700">${b.id}</td>
+      <td style="color:${COLORS.text};font-size:13px">${b.cliente}</td>
+      <td style="color:${COLORS.textMuted};font-size:13px">${b.servico}</td>
+      <td style="color:${COLORS.gold};font-size:13px;font-weight:700">R$ ${fmtBRLInt(b.valor)}</td>
+      <td>${badge(b.status)}</td>
+      <td style="color:${COLORS.textMuted};font-size:12px">${b.data}</td>
+    </tr>`).join('');
+
+  const perf = [
+    {label:"Ticket Médio",val:`R$ ${fmtBRLInt(MOCK_METRICS.ticketMedio)}`,pct:72,color:COLORS.accent},
+    {label:"Conversão",val:`${MOCK_METRICS.conversao}%`,pct:48,color:COLORS.gold},
+    {label:"Crescimento",val:`+${MOCK_METRICS.crescimento}%`,pct:63,color:COLORS.green},
+    {label:"Pedidos Ativos",val:MOCK_METRICS.pedidos,pct:45,color:COLORS.purple},
+  ].map(item=>`
+    <div style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="color:${COLORS.textMuted};font-size:12px">${item.label}</span>
+        <span style="color:${item.color};font-size:12px;font-weight:700">${item.val}</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${item.pct}%;background:${item.color}"></div></div>
+    </div>`).join('');
+
+  return `
+  <div style="padding:32px">
+    <div class="metric-grid">
+      ${metricCard("Receita do Mês",`R$ ${fmtBRLInt(MOCK_METRICS.receita)}`,"💰",12.3,null,COLORS.accent)}
+      ${metricCard("Lucro Líquido",`R$ ${fmtBRLInt(MOCK_METRICS.lucro)}`,"📈",8.7,null,COLORS.green)}
+      ${metricCard("Margem Média",`${MOCK_METRICS.margem}%`,"🎯",2.1,null,COLORS.gold,true)}
+      ${metricCard("Orçamentos",MOCK_METRICS.orcamentos,"📋",-3.2,`${MOCK_METRICS.conversao}% conversão`,COLORS.accent)}
+    </div>
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:20px">
+      <div class="glow-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <div>
+            <div style="color:${COLORS.text};font-weight:800;font-size:16px">Receita &amp; Lucro</div>
+            <div style="color:${COLORS.textMuted};font-size:12px">Últimos 5 meses</div>
+          </div>
+          <div style="display:flex;gap:16px;font-size:12px">
+            <span style="color:${COLORS.accent}">● Receita</span>
+            <span style="color:${COLORS.green}">● Lucro</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:12px;height:140px">${bars}</div>
+      </div>
+      <div class="glow-card">
+        <div style="color:${COLORS.text};font-weight:800;font-size:16px;margin-bottom:20px">Performance</div>
+        ${perf}
+      </div>
+    </div>
+
+    <div class="glow-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div style="color:${COLORS.text};font-weight:800;font-size:16px">Orçamentos Recentes</div>
+        <button class="btn-sm" onclick="navigate('orcamentos')" style="background:${COLORS.accentGlow};border:1px solid rgba(0,212,255,0.25);color:${COLORS.accent};font-size:12px;font-weight:700;cursor:pointer;border-radius:8px;padding:6px 14px">Ver todos →</button>
+      </div>
+      <table>
+        <thead><tr>
+          <th>ID</th><th>Cliente</th><th>Serviço</th><th>Valor</th><th>Status</th><th>Data</th>
+        </tr></thead>
+        <tbody>${budgetRows}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderOrcamentos(){
+  const ap = BUDGETS.filter(b=>b.status==="aprovado").length;
+  const pe = BUDGETS.filter(b=>b.status==="pendente").length;
+  const re = BUDGETS.filter(b=>b.status==="rejeitado").length;
+  const rows = BUDGETS.map(b=>`
+    <tr>
+      <td style="color:${COLORS.accent};font-size:12px;font-weight:700">${b.id}</td>
+      <td style="color:${COLORS.text};font-size:13px">${b.cliente}</td>
+      <td style="color:${COLORS.textMuted};font-size:13px">${b.servico}</td>
+      <td style="color:${COLORS.gold};font-size:13px;font-weight:700">R$ ${fmtBRLInt(b.valor)}</td>
+      <td>${badge(b.status)}</td>
+      <td style="color:${COLORS.textMuted};font-size:12px">${b.data}</td>
+      <td><div style="display:flex;gap:6px">
+        <button class="btn-sm">👁️</button>
+        <button class="btn-sm">📄</button>
+        <button class="btn-sm">📱</button>
+        <button class="btn-sm">✏️</button>
+      </div></td>
+    </tr>`).join('');
+  return `
+  <div style="padding:32px">
+    <div class="metric-grid">
+      ${metricCard("Total",BUDGETS.length,"📋",null,null,COLORS.accent)}
+      ${metricCard("Aprovados",ap,"✅",null,null,COLORS.green)}
+      ${metricCard("Pendentes",pe,"⏳",null,null,COLORS.gold,true)}
+      ${metricCard("Rejeitados",re,"❌",null,null,COLORS.red)}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div style="display:flex;gap:10px">
+        ${["Todos","Aprovados","Pendentes","Rejeitados"].map((f,i)=>`
+        <button style="background:${i===0?COLORS.accentGlow:COLORS.surface};border:1px solid ${i===0?COLORS.accent:COLORS.border};border-radius:8px;padding:7px 16px;color:${i===0?COLORS.accent:COLORS.textMuted};font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">${f}</button>`).join('')}
+      </div>
+      <button class="btn-primary" onclick="navigate('novo')" style="padding:9px 20px;font-size:13px">+ Novo Orçamento</button>
+    </div>
+    <div class="glow-card">
+      <table>
+        <thead><tr><th>ID</th><th>Cliente</th><th>Serviço</th><th>Valor</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderClientes(){
+  const pj = CLIENTS.filter(c=>c.tipo==="PJ").length;
+  const pf = CLIENTS.filter(c=>c.tipo==="PF").length;
+  const rows = CLIENTS.map(c=>`
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,${COLORS.accent}44,${COLORS.purple}44);display:flex;align-items:center;justify-content:center;color:${COLORS.accent};font-weight:800;font-size:14px;flex-shrink:0">${c.nome[0]}</div>
+          <span style="color:${COLORS.text};font-size:13px;font-weight:600">${c.nome}</span>
+        </div>
+      </td>
+      <td><span style="background:${c.tipo==='PJ'?COLORS.goldGlow:COLORS.accentGlow};color:${c.tipo==='PJ'?COLORS.gold:COLORS.accent};border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700">${c.tipo}</span></td>
+      <td style="color:${COLORS.textMuted};font-size:12px">${c.doc}</td>
+      <td style="color:${COLORS.textMuted};font-size:13px">${c.cidade}</td>
+      <td style="color:${COLORS.text};font-size:13px;font-weight:600">${c.orcamentos}</td>
+      <td style="color:${COLORS.gold};font-size:13px;font-weight:700">R$ ${fmtBRLInt(c.valor)}</td>
+      <td><div style="display:flex;gap:6px"><button class="btn-sm">📋</button><button class="btn-sm">✏️</button><button class="btn-sm">🗑️</button></div></td>
+    </tr>`).join('');
+  return `
+  <div style="padding:32px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:24px;align-items:flex-start;gap:16px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;flex:1">
+        ${metricCard("Total de Clientes",CLIENTS.length,"👥",null,null,COLORS.accent)}
+        ${metricCard("PJ",pj,"🏢",null,null,COLORS.gold,true)}
+        ${metricCard("PF",pf,"👤",null,null,COLORS.accent)}
+      </div>
+      <button class="btn-primary" style="white-space:nowrap;padding:14px 24px;margin-top:0;align-self:flex-end">+ Novo Cliente</button>
+    </div>
+    <div class="glow-card">
+      <table>
+        <thead><tr><th>Nome</th><th>Tipo</th><th>Documento</th><th>Cidade</th><th>Orçamentos</th><th>Valor Total</th><th>Ações</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderEstoque(){
+  const alertas = STOCK_ITEMS.filter(s=>s.status!=="ok").length;
+  const ok = STOCK_ITEMS.filter(s=>s.status==="ok").length;
+  const stColor = s => s.status==="critico"?COLORS.red:s.status==="baixo"?COLORS.gold:COLORS.green;
+  const stLabel = s => s.status==="critico"?"🔴 Crítico":s.status==="baixo"?"🟡 Baixo":"🟢 OK";
+  const rows = STOCK_ITEMS.map(item=>`
+    <tr>
+      <td style="color:${COLORS.text};font-size:13px;font-weight:600">${item.nome}</td>
+      <td style="color:${COLORS.textMuted};font-size:12px">${item.unidade}</td>
+      <td style="color:${stColor(item)};font-weight:700;font-size:14px">${item.estoque}</td>
+      <td style="color:${COLORS.textMuted};font-size:13px">${item.minimo}</td>
+      <td style="color:${COLORS.gold};font-size:13px;font-weight:600">R$ ${item.custo.toFixed(2).replace(".",",")}</td>
+      <td><span style="background:${item.status==='critico'?'rgba(255,61,87,0.15)':item.status==='baixo'?'rgba(245,166,35,0.15)':'rgba(0,230,118,0.15)'};color:${stColor(item)};border-radius:6px;padding:3px 10px;font-size:11px;font-weight:700">${stLabel(item)}</span></td>
+      <td><button class="btn-sm" style="font-size:12px">${item.status!=="ok"?"🛒 Comprar":"✏️ Editar"}</button></td>
+    </tr>`).join('');
+  return `
+  <div style="padding:32px">
+    <div class="metric-grid">
+      ${metricCard("Itens em Estoque",STOCK_ITEMS.length,"📦",null,null,COLORS.accent)}
+      ${metricCard("Valor Total","R$ 28.400","💰",null,null,COLORS.gold,true)}
+      ${metricCard("Alertas",alertas,"⚠️",null,null,COLORS.red)}
+      ${metricCard("OK",ok,"✅",null,null,COLORS.green)}
+    </div>
+    <div class="glow-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div style="color:${COLORS.text};font-weight:800;font-size:16px">Controle de Materiais</div>
+        <button class="btn-primary" style="padding:8px 18px;font-size:13px">+ Entrada de Material</button>
+      </div>
+      <table>
+        <thead><tr><th>Material</th><th>Unid.</th><th>Estoque</th><th>Mínimo</th><th>Custo Unit.</th><th>Status</th><th>Ação</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderAnalytics(){
+  const serv = [
+    {label:"Fachada ACM",pct:38,val:"R$ 71.535",color:COLORS.accent},
+    {label:"Letra Caixa + LED",pct:24,val:"R$ 45.180",color:COLORS.purple},
+    {label:"Adesivagem",pct:18,val:"R$ 33.885",color:COLORS.gold},
+    {label:"Banner/Lona",pct:12,val:"R$ 22.590",color:COLORS.green},
+    {label:"Outros",pct:8,val:"R$ 15.060",color:COLORS.textMuted},
+  ].map(item=>`
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="color:${COLORS.text};font-size:13px">${item.label}</span>
+        <div style="display:flex;gap:12px;align-items:center">
+          <span style="color:${COLORS.textMuted};font-size:12px">${item.val}</span>
+          <span style="color:${item.color};font-weight:700;font-size:12px">${item.pct}%</span>
+        </div>
+      </div>
+      <div style="height:6px;background:${COLORS.border};border-radius:99px"><div style="height:100%;width:${item.pct}%;background:${item.color};border-radius:99px"></div></div>
+    </div>`).join('');
+
+  const prev = [{mes:"Jun/2024",receita:52000,conf:88},{mes:"Jul/2024",receita:58000,conf:76},{mes:"Ago/2024",receita:65000,conf:62}].map(item=>`
+    <div style="background:${COLORS.surface};border-radius:12px;padding:16px;margin-bottom:12px;border:1px solid ${COLORS.border}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="color:${COLORS.textMuted};font-size:11px;font-weight:700">${item.mes}</div>
+          <div style="color:${COLORS.accent};font-size:22px;font-weight:900;margin-top:2px">R$ ${fmtBRLInt(item.receita)}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="color:${COLORS.textMuted};font-size:11px">Confiança IA</div>
+          <div style="color:${item.conf>80?COLORS.green:COLORS.gold};font-weight:800;font-size:20px">${item.conf}%</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;height:3px;background:${COLORS.border};border-radius:99px"><div style="height:100%;width:${item.conf}%;background:${item.conf>80?COLORS.green:COLORS.gold};border-radius:99px"></div></div>
+    </div>`).join('');
+
+  return `
+  <div style="padding:32px">
+    <div class="metric-grid">
+      ${metricCard("Receita Acumulada","R$ 188.250","📈",18.4,null,COLORS.accent)}
+      ${metricCard("Lucro Acumulado","R$ 70.900","💎",21.2,null,COLORS.green)}
+      ${metricCard("Melhor Serviço","Fachada ACM","🏆",null,null,COLORS.gold,true)}
+      ${metricCard("NPS Clientes","94/100","⭐",3.1,null,COLORS.purple)}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+      <div class="glow-card">
+        <div style="color:${COLORS.text};font-weight:800;font-size:16px;margin-bottom:20px">Serviços por Receita</div>
+        ${serv}
+      </div>
+      <div class="glow-card">
+        <div style="color:${COLORS.text};font-weight:800;font-size:16px;margin-bottom:20px">Previsão Mensal IA</div>
+        ${prev}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderConfig(){
+  const items = [
+    {label:"Dados da Empresa",icon:"🏢",desc:"Nome, CNPJ, endereço, logo"},
+    {label:"Modelos de Orçamento",icon:"📋",desc:"Templates e padrões de documento"},
+    {label:"Integrações",icon:"🔌",desc:"WhatsApp, e-mail, APIs de fornecedores"},
+    {label:"Usuários e Permissões",icon:"👤",desc:"Multiusuários e níveis de acesso"},
+    {label:"Tabela de Preços",icon:"💰",desc:"Preços base por serviço e material"},
+    {label:"Relatórios Automáticos",icon:"📊",desc:"Agendamento de relatórios por e-mail"},
+  ].map(item=>`
+    <div style="display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid ${COLORS.border};cursor:pointer" onmouseenter="this.style.paddingLeft='8px'" onmouseleave="this.style.paddingLeft='0'">
+      <div style="font-size:24px;min-width:40px;text-align:center">${item.icon}</div>
+      <div style="flex:1">
+        <div style="color:${COLORS.text};font-weight:700;font-size:14px">${item.label}</div>
+        <div style="color:${COLORS.textMuted};font-size:12px;margin-top:2px">${item.desc}</div>
+      </div>
+      <div style="color:${COLORS.textMuted};font-size:18px">→</div>
+    </div>`).join('');
+  return `
+  <div style="padding:32px">
+    <div class="glow-card">
+      <div style="color:${COLORS.text};font-weight:800;font-size:18px;margin-bottom:20px">⚙️ Configurações do Sistema</div>
+      ${items}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// AI BUDGET FORM
+// ============================================================
+function renderBudgetForm(){
+  const stage = state.budgetStage;
+  let formContent = '';
+
+  if(stage === 0){
+    const hints = ["Fachada ACM 4x1.2m","Letra caixa iluminada 30cm","Banner lona 2x1m","Adesivagem vitrine 3x2m"];
+    const serviceCards = SERVICES.map(s=>`
+      <button class="service-card-btn" onclick="selectService('${s.id}')">
+        <div style="font-size:24px;margin-bottom:8px">${s.icon}</div>
+        <div style="font-weight:700">${s.label}</div>
+        <div style="color:${COLORS.textMuted};font-size:11px;margin-top:4px">A partir de R$ ${s.basePrice}/${s.unit}</div>
+      </button>`).join('');
+
+    formContent = `
+      <div style="margin-bottom:20px">
+        <label class="field-label">DESCREVA O QUE PRECISA — A IA COMPLETA O RESTO</label>
+        <div style="display:flex;gap:12px">
+          <input id="ai-input" class="field-input" placeholder='Ex: "Preciso de uma fachada ACM 4x1.2m para farmácia"' value="${state.budgetInput}" oninput="state.budgetInput=this.value" onkeydown="if(event.key==='Enter'&&this.value)parseQuickInput()"/>
+          <button class="btn-primary" onclick="parseQuickInput()" style="white-space:nowrap">✨ Analisar com IA</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px">
+        ${hints.map(h=>`<button class="ai-hint-btn" onclick="setHint('${h}')">💬 ${h}</button>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px">
+        ${serviceCards}
+      </div>`;
+  }
+
+  if(stage === 1){
+    const matOptions = Object.entries(MATERIALS).map(([k,v])=>`<option value="${k}" ${state.budgetMaterial===k?'selected':''}>${v.nome}</option>`).join('');
+    const servOptions = SERVICES.map(s=>`<option value="${s.id}" ${state.budgetService===s.id?'selected':''}>${s.icon} ${s.label}</option>`).join('');
+    formContent = `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+        <button onclick="state.budgetStage=0;renderApp()" style="background:none;border:1px solid ${COLORS.border};border-radius:8px;padding:6px 14px;color:${COLORS.textMuted};cursor:pointer;font-family:inherit;font-size:13px">← Voltar</button>
+        <h3 style="color:${COLORS.text};font-size:18px;font-weight:700">Configure seu Orçamento</h3>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div>
+          <label class="field-label">SERVIÇO</label>
+          <select class="field-select" onchange="state.budgetService=this.value">${servOptions}</select>
+        </div>
+        <div>
+          <label class="field-label">MATERIAL PRINCIPAL</label>
+          <select class="field-select" onchange="state.budgetMaterial=this.value">${matOptions}</select>
+        </div>
+        <div>
+          <label class="field-label">LARGURA (m)</label>
+          <input class="field-input" type="number" placeholder="Ex: 4.00" value="${state.budgetWidth}" oninput="state.budgetWidth=this.value"/>
+        </div>
+        <div>
+          <label class="field-label">ALTURA (m)</label>
+          <input class="field-input" type="number" placeholder="Ex: 1.20" value="${state.budgetHeight}" oninput="state.budgetHeight=this.value"/>
+        </div>
+        <div>
+          <label class="field-label">QUANTIDADE</label>
+          <input class="field-input" type="number" placeholder="1" value="${state.budgetQty}" oninput="state.budgetQty=this.value"/>
+        </div>
+        <div>
+          <label class="field-label">URGÊNCIA</label>
+          <select class="field-select" onchange="state.budgetUrgency=this.value">
+            <option value="normal" ${state.budgetUrgency==='normal'?'selected':''}>Normal (sem adicional)</option>
+            <option value="urgente" ${state.budgetUrgency==='urgente'?'selected':''}>Urgente (+30%)</option>
+            <option value="expresso" ${state.budgetUrgency==='expresso'?'selected':''}>Expresso (+60%)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px">
+        <button class="toggle-btn ${state.budgetInstall?'active':''}" onclick="state.budgetInstall=!state.budgetInstall;renderApp()">
+          <span style="font-size:20px">🔧</span><span>Instalação incluída</span><span style="margin-left:auto;font-size:18px">${state.budgetInstall?'✅':'⬜'}</span>
+        </button>
+        <button class="toggle-btn ${state.budgetLight?'active':''}" onclick="state.budgetLight=!state.budgetLight;renderApp()">
+          <span style="font-size:20px">💡</span><span>Iluminação LED</span><span style="margin-left:auto;font-size:18px">${state.budgetLight?'✅':'⬜'}</span>
+        </button>
+        <div style="background:${COLORS.surface};border:1px solid ${COLORS.border};border-radius:12px;padding:14px 18px">
+          <div style="color:${COLORS.textMuted};font-size:11px;font-weight:700;margin-bottom:6px">MARGEM (%)</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <input type="range" min="10" max="80" value="${state.budgetMargin}" oninput="state.budgetMargin=Number(this.value);document.getElementById('margin-display').textContent=this.value+'%'" style="flex:1;accent-color:${COLORS.accent}"/>
+            <span id="margin-display" style="color:${COLORS.accent};font-weight:800;font-size:18px;min-width:40px">${state.budgetMargin}%</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:20px">
+        <div style="flex:1;background:${COLORS.surface};border:1px solid ${COLORS.border};border-radius:12px;padding:14px 18px">
+          <div style="color:${COLORS.textMuted};font-size:11px;font-weight:700;margin-bottom:4px">DESCONTO (%)</div>
+          <input type="number" min="0" max="50" value="${state.budgetDiscount}" oninput="state.budgetDiscount=Number(this.value)" style="background:none;border:none;color:${COLORS.gold};font-weight:800;font-size:20px;outline:none;width:60px;font-family:inherit"/>
+        </div>
+        <button class="btn-primary" onclick="runAI()" style="flex:2;padding:16px 24px;font-size:16px;font-weight:800">🤖 Calcular com IA</button>
+      </div>`;
+  }
+
+  const loadingHtml = state.aiLoading ? `
+    <div class="ai-loading">
+      <div style="color:${COLORS.accent};font-size:16px;font-weight:600">${state.aiText}</div>
+      <div style="margin-top:12px;height:3px;background:${COLORS.border};border-radius:99px;overflow:hidden">
+        <div style="height:100%;background:linear-gradient(90deg,${COLORS.accent},${COLORS.purple});animation:pulse 1s ease-in-out infinite;border-radius:99px"></div>
+      </div>
+    </div>` : '';
+
+  let resultHtml = '';
+  if(state.aiResult && !state.aiLoading){
+    const r = state.aiResult;
+    const details = [
+      ["Área Total",`${r.area} m²`,"📐"],["Material",r.material.split(" ").slice(0,2).join(" "),"🏭"],
+      ["Fornecedor",r.fornecedor,"🤝"],["Custo Total",`R$ ${fmtBRL(r.custoTotal)}`,"💸"],
+      ["Prazo",r.tempo,"⏱️"],["Margem Real",`${r.margemReal}%`,"📈"],
+    ].map(([l,v,ic])=>`
+      <div style="background:${COLORS.card};border-radius:12px;padding:12px 16px;border:1px solid ${COLORS.border}">
+        <div style="color:${COLORS.textMuted};font-size:11px;margin-bottom:4px">${ic} ${l}</div>
+        <div style="color:${COLORS.text};font-weight:700;font-size:14px">${v}</div>
+      </div>`).join('');
+
+    const costs = [
+      ["Material Principal",r.custoProd],["Impressão",r.custoImpressao],
+      ["Estrutura Metálica",r.custoEstrutura],["Mão de Obra",r.custoMO],
+      ...(r.custoInstalacao>0?[["Instalação",r.custoInstalacao]]:[]),
+      ...(r.custoLED>0?[["LED/Iluminação",r.custoLED]]:[]),
+    ].map(([l,v])=>`
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid ${COLORS.border}">
+        <span style="color:${COLORS.textMuted};font-size:13px">${l}</span>
+        <span style="color:${COLORS.text};font-weight:600;font-size:13px">R$ ${fmtBRL(v)}</span>
+      </div>`).join('');
+
+    resultHtml = `
+    <div class="ai-result">
+      <div style="background:linear-gradient(135deg,rgba(0,212,255,0.1),rgba(124,77,255,0.1));padding:16px 24px;border-bottom:1px solid ${COLORS.border}">
+        <div style="color:${COLORS.accent};font-weight:800;font-size:16px">📊 Orçamento Gerado pela IA</div>
+        <div style="color:${COLORS.textMuted};font-size:12px;margin-top:2px">Análise completa com precificação automática e margem otimizada</div>
+      </div>
+      <div style="padding:24px">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px">${details}</div>
+        <div style="background:${COLORS.card};border-radius:12px;padding:16px;border:1px solid ${COLORS.border};margin-bottom:16px">
+          <div style="color:${COLORS.textMuted};font-size:11px;font-weight:700;margin-bottom:12px;letter-spacing:1px">COMPOSIÇÃO DE CUSTOS</div>
+          ${costs}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div style="background:linear-gradient(135deg,${COLORS.accentGlow},transparent);border:1px solid rgba(0,212,255,0.25);border-radius:14px;padding:16px 20px">
+            <div style="color:${COLORS.textMuted};font-size:11px;font-weight:700;letter-spacing:1px">VALOR DE VENDA</div>
+            <div style="color:${COLORS.accent};font-size:32px;font-weight:900;margin-top:4px">R$ ${fmtBRL(r.valorFinal)}</div>
+            ${state.budgetDiscount>0?`<div style="color:${COLORS.textMuted};font-size:12px;text-decoration:line-through">R$ ${fmtBRL(r.valorVenda)}</div>`:''}
+          </div>
+          <div style="background:linear-gradient(135deg,rgba(0,230,118,0.1),transparent);border:1px solid rgba(0,230,118,0.25);border-radius:14px;padding:16px 20px">
+            <div style="color:${COLORS.textMuted};font-size:11px;font-weight:700;letter-spacing:1px">LUCRO ESTIMADO</div>
+            <div style="color:${COLORS.green};font-size:32px;font-weight:900;margin-top:4px">R$ ${fmtBRL(r.lucro)}</div>
+            <div style="color:${COLORS.textMuted};font-size:12px">Margem de ${r.margemReal}%</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:20px">
+          <button class="btn-primary" style="flex:2;background:linear-gradient(135deg,${COLORS.green},#00BCD4);color:#000;padding:14px;font-size:15px;font-weight:800">📄 Gerar PDF Profissional</button>
+          <button class="btn-secondary" style="flex:1;padding:14px;font-size:14px">📱 Enviar WhatsApp</button>
+          <button class="btn-secondary" style="flex:1;padding:14px;font-size:14px">📧 Enviar E-mail</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  return `
+  <div style="padding:32px">
+    <div class="glow-card">
+      <div style="margin-bottom:24px">
+        <div style="color:${COLORS.text};font-weight:800;font-size:20px;margin-bottom:4px">Gerador Inteligente de Orçamentos</div>
+        <div style="color:${COLORS.textMuted};font-size:13px">Descreva o que você precisa em linguagem natural — a IA completa todos os detalhes técnicos automaticamente</div>
+      </div>
+      ${formContent}
+    </div>
+    ${loadingHtml}
+    ${resultHtml}
+  </div>`;
+}
+
+// ============================================================
+// RENDER ENGINE
+// ============================================================
+function renderLogin(){
+  return `
+  <div id="login-screen">
+    <div class="bg-orb-1"></div>
+    <div class="bg-orb-2"></div>
+    <div class="login-box">
+      <div style="text-align:center;margin-bottom:40px">
+        <div class="login-logo" style="display:flex;align-items:center;justify-content:center">V</div>
+        <div style="color:${COLORS.text};font-size:28px;font-weight:900;letter-spacing:-1px">VISÃO VISUAL</div>
+        <div style="color:${COLORS.textMuted};font-size:13px;margin-top:6px">Sistema SaaS Premium de Comunicação Visual</div>
+      </div>
+      <div style="margin-bottom:16px">
+        <label class="field-label">USUÁRIO</label>
+        <input id="login-user" class="field-input" placeholder="admin@empresa.com" value="${state.loginUser}" oninput="state.loginUser=this.value" onkeydown="if(event.key==='Enter')doLogin()" style="border-color:${state.loginError?COLORS.red:COLORS.border}"/>
+      </div>
+      <div style="margin-bottom:24px">
+        <label class="field-label">SENHA</label>
+        <input id="login-pass" class="field-input" type="password" placeholder="••••••••" value="${state.loginPass}" oninput="state.loginPass=this.value" onkeydown="if(event.key==='Enter')doLogin()" style="border-color:${state.loginError?COLORS.red:COLORS.border}"/>
+        ${state.loginError?`<div style="color:${COLORS.red};font-size:12px;margin-top:6px">⚠ Preencha usuário e senha</div>`:''}
+      </div>
+      <button class="btn-primary" onclick="doLogin()" style="width:100%;padding:15px;font-size:16px;font-weight:800;letter-spacing:0.5px">Entrar no Sistema →</button>
+      <div style="margin-top:20px;padding:14px;background:${COLORS.card};border-radius:10px;border:1px solid ${COLORS.border}">
+        <div style="color:${COLORS.textMuted};font-size:11px;text-align:center">💡 Demo: qualquer usuário e senha para acessar</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderMainLayout(){
+  const pages = {
+    dashboard:{title:"Dashboard",subtitle:"Visão geral do negócio — Maio 2024"},
+    orcamentos:{title:"Orçamentos",subtitle:"Gerencie todos os seus orçamentos"},
+    novo:{title:"Novo Orçamento ✨",subtitle:"Sistema de geração inteligente com IA"},
+    clientes:{title:"Clientes",subtitle:"Cadastro e gestão de clientes PF e PJ"},
+    financeiro:{title:"Financeiro",subtitle:"Análise financeira completa"},
+    estoque:{title:"Estoque",subtitle:"Controle de materiais e insumos"},
+    analytics:{title:"Analytics",subtitle:"Relatórios e previsões com IA"},
+    config:{title:"Configurações",subtitle:"Administração do sistema"},
+  };
+  const p = pages[state.activePage] || pages.dashboard;
+  const navItems = [
+    {id:"dashboard",icon:"⬛",label:"Dashboard"},
+    {id:"orcamentos",icon:"📋",label:"Orçamentos"},
+    {id:"novo",icon:"✨",label:"Novo Orçamento"},
+    {id:"clientes",icon:"👥",label:"Clientes"},
+    {id:"financeiro",icon:"💰",label:"Financeiro"},
+    {id:"estoque",icon:"📦",label:"Estoque"},
+    {id:"analytics",icon:"📊",label:"Analytics"},
+    {id:"config",icon:"⚙️",label:"Configurações"},
+  ];
+  const navHtml = navItems.map(item=>`
+    <button class="nav-btn ${state.activePage===item.id?'active':''}" onclick="navigate('${item.id}')">
+      <span style="font-size:16px">${item.icon}</span>
+      ${item.label}
+      ${item.id==='orcamentos'?`<span class="nav-badge">5</span>`:''}
+    </button>`).join('');
+
+  let pageContent = '';
+  switch(state.activePage){
+    case 'dashboard': pageContent = renderDashboard(); break;
+    case 'orcamentos': pageContent = renderOrcamentos(); break;
+    case 'novo': pageContent = renderBudgetForm(); break;
+    case 'clientes': pageContent = renderClientes(); break;
+    case 'financeiro': pageContent = renderAnalytics(); break;
+    case 'estoque': pageContent = renderEstoque(); break;
+    case 'analytics': pageContent = renderAnalytics(); break;
+    case 'config': pageContent = renderConfig(); break;
+    default: pageContent = renderDashboard();
+  }
+
+  return `
+  <div id="main-layout">
+    <div id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">V</div>
+        <div>
+          <div class="logo-text-v">VISÃO</div>
+          <div class="logo-text-vis">VISUAL</div>
+        </div>
+      </div>
+      <nav>${navHtml}</nav>
+      <div class="sidebar-user">
+        <div class="user-avatar">A</div>
+        <div>
+          <div style="color:${COLORS.text};font-size:13px;font-weight:700">Admin</div>
+          <div style="color:${COLORS.textMuted};font-size:11px">Plano Premium</div>
+        </div>
+        <div class="user-online"></div>
+      </div>
+    </div>
+    <div id="content-area">
+      <div id="topbar">
+        <div>
+          <div style="color:${COLORS.text};font-weight:800;font-size:20px">${p.title}</div>
+          ${p.subtitle?`<div style="color:${COLORS.textMuted};font-size:13px;margin-top:2px">${p.subtitle}</div>`:''}
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="topbar-search">🔍 Pesquisar...</div>
+          <div class="topbar-bell">🔔</div>
+        </div>
+      </div>
+      <div id="page-content">${pageContent}</div>
+    </div>
+  </div>`;
+}
+
+function renderApp(){
+  document.getElementById('app').innerHTML = state.loggedIn ? renderMainLayout() : renderLogin();
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+function navigate(page){
+  state.activePage = page;
+  if(page === 'novo'){
+    state.budgetStage = 0;
+    state.aiResult = null;
+    state.aiLoading = false;
+  }
+  renderApp();
+  window.scrollTo(0,0);
+}
+
+function doLogin(){
+  if(state.loginUser && state.loginPass){
+    state.loggedIn = true;
+    renderApp();
+  } else {
+    state.loginError = true;
+    renderApp();
+    setTimeout(()=>{state.loginError=false;renderApp();},2000);
+  }
+}
+
+function setHint(hint){
+  state.budgetInput = hint;
+  document.getElementById('ai-input') && (document.getElementById('ai-input').value = hint);
+}
+
+function selectService(id){
+  state.budgetService = id;
+  state.budgetStage = 1;
+  renderApp();
+}
+
+function parseQuickInput(){
+  const input = state.budgetInput || document.getElementById('ai-input')?.value || '';
+  if(!input) return;
+  state.budgetInput = input;
+  const lower = input.toLowerCase();
+  if(lower.includes("acm")) state.budgetMaterial = "acm";
+  else if(lower.includes("pvc")) state.budgetMaterial = "pvc";
+  else if(lower.includes("vinil")||lower.includes("adesiv")) state.budgetMaterial = "vinil";
+  else if(lower.includes("lona")||lower.includes("banner")) state.budgetMaterial = "lona";
+  const numMatch = input.match(/(\d+[\.,]?\d*)\s*[xX×]\s*(\d+[\.,]?\d*)/);
+  if(numMatch){
+    state.budgetWidth = numMatch[1].replace(",",".");
+    state.budgetHeight = numMatch[2].replace(",",".");
+  } else {
+    const single = input.match(/(\d+[\.,]?\d*)\s*m/);
+    if(single){ state.budgetWidth = single[1].replace(",","."); state.budgetHeight = "1.2"; }
+  }
+  state.budgetStage = 1;
+  renderApp();
+}
+
+async function runAI(){
+  state.aiLoading = true;
+  state.aiResult = null;
+  renderApp();
+
+  const msgs = [
+    "🔍 Analisando pedido...","📐 Calculando dimensões proporcionais...",
+    "🏭 Pesquisando preços de fornecedores...","⚙️ Estimando custos de produção...",
+    "💰 Calculando margem de lucro ideal...","📄 Gerando orçamento completo...",
+  ];
+  for(const msg of msgs){
+    state.aiText = msg;
+    const el = document.querySelector('.ai-loading div');
+    if(el) el.textContent = msg;
+    await new Promise(r=>setTimeout(r,500));
+  }
+
+  const w = parseFloat(state.budgetWidth)||4;
+  const h = parseFloat(state.budgetHeight)||1.2;
+  const q = parseInt(state.budgetQty)||1;
+  const area = w*h*q;
+  const urgMult = state.budgetUrgency==="urgente"?1.3:state.budgetUrgency==="expresso"?1.6:1;
+  const lightCost = state.budgetLight?area*380:0;
+  const installCost = state.budgetInstall?area*85+250:0;
+  const mat = MATERIALS[state.budgetMaterial]||MATERIALS.acm;
+  const custoProd = area*mat.precoM2*(1+mat.desperdicio);
+  const custoImpressao = area*45;
+  const custoEstrutura = area*60;
+  const custoMO = area*90;
+  const custoTotal = (custoProd+custoImpressao+custoEstrutura+custoMO+lightCost+installCost)*urgMult;
+  const mgReal = state.budgetMargin/100;
+  const valorVenda = custoTotal/(1-mgReal);
+  const valorFinal = valorVenda*(1-state.budgetDiscount/100);
+  const lucro = valorFinal-custoTotal;
+
+  state.aiResult = {
+    area:area.toFixed(2),material:mat.nome,fornecedor:mat.fornecedor,
+    custoProd:custoProd.toFixed(2),custoImpressao:custoImpressao.toFixed(2),
+    custoEstrutura:custoEstrutura.toFixed(2),custoMO:custoMO.toFixed(2),
+    custoInstalacao:installCost.toFixed(2),custoLED:lightCost.toFixed(2),
+    custoTotal:custoTotal.toFixed(2),valorVenda:valorVenda.toFixed(2),
+    valorFinal:valorFinal.toFixed(2),lucro:lucro.toFixed(2),
+    margemReal:((lucro/valorFinal)*100).toFixed(1),
+    tempo:Math.ceil(area*0.8+(state.budgetLight?3:0)+2)+" dias úteis",
+  };
+  state.aiLoading = false;
+  renderApp();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderApp();
+</script>
+</body>
+</html>
